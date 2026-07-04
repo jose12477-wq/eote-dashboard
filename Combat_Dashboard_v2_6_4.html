@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kade's Crew — Combat Operations Deck v2.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oxanium:wght@300;400;500;600;700;800&family=Spline+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14110b; --panel:#1b1710; --panel2:#231d14; --line:#3a3122;
+    --accent:#e2a32e; --accent-soft:#f1c668; --ink:#e9e2d2; --sub:#9a8f78;
+    --danger:#df5a3a; --good:#7faa5c; --strain:#5f97c9; --warn:#d98a2b; --rivet:#0c0a06;
+    --pad:18px; --gap:16px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink); font-family:'Oxanium',sans-serif; -webkit-font-smoothing:antialiased; min-height:100vh; }
+  body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  ::selection{ background:var(--accent); color:#1a1206; }
+  ::-webkit-scrollbar{ width:11px; height:11px; }
+  ::-webkit-scrollbar-track{ background:#0d0a05; }
+  ::-webkit-scrollbar-thumb{ background:#3a3122; border:2px solid #0d0a05; border-radius:2px; }
+  ::-webkit-scrollbar-thumb:hover{ background:#5a4d31; }
+  input[type=number]::-webkit-inner-spin-button{ opacity:.25; }
+  @keyframes pulseGlow{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+  .panel{ background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:4px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 8px 22px rgba(0,0,0,.5); overflow:hidden; }
+  .panel-head{ display:flex; align-items:center; gap:9px; padding:12px 16px; border-bottom:1px solid var(--line); background:rgba(0,0,0,.2); }
+  .tick{ width:3px; height:15px; background:var(--accent); flex:none; }
+  .panel-title{ margin:0; font-weight:800; text-transform:uppercase; letter-spacing:.18em; font-size:11px; color:var(--accent); }
+  .lbl{ display:block; font-size:9px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--sub); margin-bottom:5px; }
+  .microlbl{ display:block; font-size:8px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--sub); margin-bottom:5px; }
+  .in{ width:100%; background:#0d0a05; border:1px solid var(--line); border-radius:3px; padding:9px 10px;
+    font-family:'Oxanium'; font-weight:600; font-size:13px; color:var(--ink); outline:none; }
+  .in:focus{ border-color:var(--accent); }
+  .in-num{ font-family:'Spline Sans Mono',monospace; text-align:center; }
+  .btn-accent{ background:linear-gradient(180deg,var(--accent-soft),var(--accent)); color:#1a1206; font-family:'Oxanium';
+    font-weight:800; text-transform:uppercase; letter-spacing:.14em; font-size:12px; padding:11px 26px; border:1px solid #0d0a05;
+    border-radius:3px; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 3px 10px rgba(0,0,0,.4); }
+  .btn-accent:hover{ filter:brightness(1.08); }
+  .btn-ghost{ display:inline-flex; align-items:center; gap:6px; background:#0d0a05; border:1px solid var(--line); color:var(--sub);
+    font-family:'Oxanium'; font-weight:700; font-size:10px; letter-spacing:.1em; text-transform:uppercase; padding:7px 11px;
+    border-radius:3px; cursor:pointer; }
+  .btn-ghost:hover{ border-color:var(--accent); color:var(--ink); }
+  .btn-sq{ width:26px; height:26px; flex:none; background:#0d0a05; border:1px solid var(--line); border-radius:3px;
+    color:var(--ink); font-weight:800; cursor:pointer; }
+  .btn-sq:hover{ border-color:var(--accent); }
+  .cell{ background:#0d0a05; border:1px solid var(--line); border-radius:3px; padding:8px; }
+  .bare-num{ width:100%; background:none; border:none; font-family:'Spline Sans Mono',monospace; font-size:13px;
+    font-weight:600; text-align:center; color:var(--ink); outline:none; }
+  .chip{ font-size:8px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:4px 8px; border-radius:2px;
+    cursor:pointer; border:1px solid var(--line); background:#0d0a05; color:var(--sub); user-select:none; }
+  .chip.on{ border-color:var(--warn); background:rgba(217,138,43,.16); color:var(--warn); }
+  .chip-rounds{ width:30px; background:#0d0a05; border:1px solid rgba(217,138,43,.4); border-radius:2px;
+    font-family:'Spline Sans Mono',monospace; font-size:9px; text-align:center; color:var(--warn); outline:none; padding:3px 1px; }
+  .atk-line{ font-family:'Spline Sans Mono',monospace; font-size:10px; line-height:1.6; color:#cfc6b3;
+    background:rgba(226,163,46,.05); border:1px solid rgba(226,163,46,.22); border-radius:2px; padding:6px 8px; }
+  .atk-line b{ color:var(--accent); font-weight:700; }
+  .guide-list{ margin:0; padding:10px 14px; list-style:none; display:flex; flex-direction:column; gap:6px;
+    font-family:'Spline Sans Mono',monospace; font-size:11px; line-height:1.45; color:#cfc6b3; }
+  .cd-shell{ max-width:2200px; margin:0 auto; padding:var(--pad); display:flex; flex-direction:column; gap:var(--gap); }
+  .cd-side{ display:flex; flex-direction:column; gap:var(--gap); flex:none; width:100%; }
+  .cd-main{ display:flex; flex-direction:column; gap:22px; min-width:0; flex:1; }
+  .vitals-grid{ display:grid; grid-template-columns:1fr; gap:var(--gap); align-items:start; }
+  @media(min-width:900px){ .cd-shell{ flex-direction:row; align-items:flex-start; } .cd-side{ width:390px; } }
+  @media(min-width:640px){ .vitals-grid{ grid-template-columns:repeat(auto-fill, minmax(340px,1fr)); } }
+  .guide-grid{ padding:16px; display:grid; grid-template-columns:1fr; gap:14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ============================================================
+// KADE'S CREW COMBAT DASHBOARD v2.6
+// Rules fixes: minion kill math (exceeds WT), Triumph initiative
+// tiebreak, strict > incapacitation, flat +10 crit modifier,
+// Extreme range, minion Soak/Def, group skill degradation.
+// New: auto attack-difficulty lines, status effects w/ round
+// countdown, editable thresholds, stimpack tracker, +2 strain
+// second-maneuver button.
+// ============================================================
+
+var STORAGE_KEY = 'kades_crew_combat_v2';   // same key: carries the live encounter forward
+var PC_ROSTER = ['Gavik Kade','Alara','Grakkavar','41-VEX'];
+var CREW_KEYS = { 'Gavik Kade':'gavik', 'Alara':'alara', 'Grakkavar':'grakkavar', '41-VEX':'vex' };
+var KEY_NAMES = { gavik:'Gavik Kade', alara:'Alara', grakkavar:'Grakkavar', vex:'41-VEX' };
+var STATUS_DEFS = [
+  { name:'Prone',       fx:'Melee vs gains \u25A1 / Ranged vs gains \u25A0' },
+  { name:'Staggered',   fx:'Cannot perform actions' },
+  { name:'Immobilized', fx:'Cannot perform maneuvers' },
+  { name:'Disoriented', fx:'+1 Setback \u25A0 to all checks' }
+];
+var STIM_HEAL = [5,4,3,2,1];   // diminishing returns, 5/day
+var PATCH_HEAL = 3;            // 41-VEX: emergency repair patches, flat 3, 5/day
+var RANGES = ['Engaged','Short','Medium','Long','Extreme'];
+var RANGE_DIFF = { Engaged:1, Short:1, Medium:2, Long:3, Extreme:4 };
+
+function defaultCrew(){
+  return {
+    gavik:     { wounds:0, strain:0, wt:14, st:13, crits:[], statuses:[], stims:0 },
+    alara:     { wounds:0, strain:0, wt:12, st:13, crits:[], statuses:[], stims:0 },
+    grakkavar: { wounds:0, strain:0, wt:18, st:11, crits:[], statuses:[], stims:0 },
+    vex:       { wounds:0, strain:0, wt:12, st:12, crits:[], statuses:[], stims:0 }
+  };
+}
+function defaultEnemy(){
+  return { isMinion:false, wounds:0, strain:0, soak:0, defenseR:0, defenseM:0, minionCount:4, minionHp:5, statuses:[] };
+}
+
+var state = {
+  round: 1,
+  slots: [],            // {id,type,label,successes,advantages,triumphs,used,claimed}
+  destiny: { light:0, dark:0 },
+  concealment: false,
+  guideOpen: true,
+  crew: defaultCrew(),
+  enemies: {},
+  vectors: { gavik:{}, alara:{}, grakkavar:{}, vex:{} },
+  targetSel: {},
+  critOpen: {},
+  critDraft: {},
+  draft: { name:'', type:'PC', successes:0, advantages:0, triumphs:0 },
+  saved: null,
+  copied: false
+};
+
+// ---------------- migration from v2.5 saved data ----------------
+function migrateCrits(list){
+  if (!Array.isArray(list)) return [];
+  return list.map(function(c){ return (typeof c === 'string') ? c : (c && c.name) ? String(c.name) : ''; })
+             .filter(function(n){ return n.length > 0; });
+}
+function migrateStatuses(list){
+  if (!Array.isArray(list)) return [];
+  return list.filter(function(s){ return s && s.name; })
+             .map(function(s){ return { name:s.name, rounds:(s.rounds==null?null:Math.max(1,parseInt(s.rounds)||1)) }; });
+}
+function loadSaved(saved){
+  if (!saved || typeof saved !== 'object') return;
+  state.round       = saved.round       != null ? saved.round : 1;
+  state.destiny     = saved.destiny     || { light:0, dark:0 };
+  state.concealment = !!saved.concealment;
+  state.guideOpen   = saved.guideOpen   != null ? !!saved.guideOpen : true;
+  state.vectors     = saved.vectors     || { gavik:{}, alara:{}, grakkavar:{}, vex:{} };
+  state.targetSel   = saved.targetSel   || {};
+
+  state.slots = (saved.slots || []).map(function(s){
+    return {
+      id: s.id, type: s.type === 'Enemy' ? 'Enemy' : 'PC', label: s.label || '',
+      successes: parseInt(s.successes)||0, advantages: parseInt(s.advantages)||0,
+      triumphs: parseInt(s.triumphs)||0,   // new in v2.6
+      used: !!s.used, claimed: s.claimed || ''
+    };
+  });
+
+  var base = defaultCrew();
+  var savedCrew = saved.crew || {};
+  Object.keys(base).forEach(function(k){
+    var sv = savedCrew[k] || {};
+    base[k] = {
+      wounds: Math.max(0, parseInt(sv.wounds)||0),
+      strain: Math.max(0, parseInt(sv.strain)||0),
+      wt: parseInt(sv.wt) > 0 ? parseInt(sv.wt) : base[k].wt,
+      st: parseInt(sv.st) > 0 ? parseInt(sv.st) : base[k].st,
+      crits: migrateCrits(sv.crits),
+      statuses: migrateStatuses(sv.statuses),
+      stims: Math.max(0, Math.min(5, parseInt(sv.stims)||0))
+    };
+  });
+  state.crew = base;
+
+  var en = {};
+  Object.keys(saved.enemies || {}).forEach(function(name){
+    var e = saved.enemies[name] || {};
+    var d = defaultEnemy();
+    d.isMinion = !!e.isMinion;
+    d.statuses = migrateStatuses(e.statuses);
+    ['wounds','strain','soak','defenseR','defenseM'].forEach(function(f){
+      d[f] = Math.max(0, parseInt(e[f]) || 0);
+    });
+    d.minionCount = e.minionCount != null ? Math.max(0, parseInt(e.minionCount)||0) : 4;
+    d.minionHp    = e.minionHp    != null ? Math.max(1, parseInt(e.minionHp)||1)    : 5;
+    en[name] = d;
+  });
+  state.enemies = en;
+}
+
+// ---------------- persistence ----------------
+var saveTimer = null;
+function persist(){
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    var toSave = {
+      round: state.round, slots: state.slots, destiny: state.destiny,
+      concealment: state.concealment, guideOpen: state.guideOpen,
+      enemies: state.enemies, vectors: state.vectors, targetSel: state.targetSel,
+      crew: state.crew, version: '2.6'
+    };
+    var done = function(){ state.saved = true; renderHeaderSaved(); setTimeout(function(){ state.saved = null; renderHeaderSaved(); }, 1800); };
+    try {
+      if (window.storage && window.storage.set) {
+        window.storage.set(STORAGE_KEY, JSON.stringify(toSave)).then(done).catch(function(){});
+      }
+    } catch(e){ /* storage unavailable */ }
+  }, 400);
+}
+function setState(fn){ fn(state); persist(); render(); }
+
+// ---------------- rules helpers ----------------
+// v2.6 FIX: a minion drops only when its share of the wound threshold is EXCEEDED.
+// WT 5 minion at exactly 5 wounds is still up; it drops at 6.
+function minionsKilled(wounds, hp){
+  hp = Math.max(1, hp);
+  return wounds > 0 ? Math.floor((wounds - 1) / hp) : 0;
+}
+function minionLive(e){
+  var killed = minionsKilled(e.wounds, e.minionHp);
+  return Math.max(0, e.minionCount - killed);
+}
+function groupSkillRanks(live){ return Math.min(5, Math.max(0, live - 1)); }   // one rank per member beyond the first, capped at max skill rank of 5
+
+function hasStatus(unit, name){
+  return (unit.statuses || []).some(function(s){ return s.name === name; });
+}
+function critModifier(crew){ return crew.crits.length * 10; }      // flat +10 per existing Critical Injury
+
+function diamonds(n){ var s=''; for (var i=0;i<n;i++) s+='\u25C6'; return s; }
+function pips(sym, n){ if (n<=0) return ''; var s=''; for (var i=0;i<n;i++) s+=sym; return ' +'+n+sym; }
+
+// Auto attack-difficulty line: attacker (PC) vs a tracked enemy.
+function attackCalc(range, enemy, concealment){
+  var prone = hasStatus(enemy, 'Prone');
+  var rSetback = (enemy.defenseR||0) + (concealment?1:0) + (prone?1:0);
+  var mSetback = (enemy.defenseM||0);
+  var mBoost = prone ? 1 : 0;
+  var out = {};
+  if (range === 'Engaged'){
+    out.ranged = 'RL ' + diamonds(2) + pips('\u25A0', rSetback) + ' \u00B7 RH ' + diamonds(3) + pips('\u25A0', rSetback) + ' \u00B7 Gunnery: impossible';
+    out.melee  = 'Melee/Brawl ' + diamonds(2) + pips('\u25A0', mSetback) + (mBoost? ' +'+mBoost+'\u25A1':'');
+  } else {
+    out.ranged = 'Ranged ' + diamonds(RANGE_DIFF[range]||2) + pips('\u25A0', rSetback);
+    out.melee  = 'Melee: not engaged';
+  }
+  return out;
+}
+
+// ---------------- mutations ----------------
+function tickStatuses(unit){
+  unit.statuses = (unit.statuses||[]).map(function(s){
+    return (s.rounds == null) ? s : { name:s.name, rounds:s.rounds-1 };
+  }).filter(function(s){ return s.rounds == null || s.rounds > 0; });
+}
+function changeRound(d){
+  setState(function(st){
+    st.round = Math.max(1, st.round + d);
+    if (d > 0){
+      st.slots.forEach(function(s){ s.used=false; s.claimed=''; });
+      Object.keys(st.crew).forEach(function(k){ tickStatuses(st.crew[k]); });
+      Object.keys(st.enemies).forEach(function(n){ tickStatuses(st.enemies[n]); });
+    }
+  });
+}
+function newEncounter(){
+  setState(function(st){
+    st.round=1; st.slots=[]; st.concealment=false; st.enemies={}; st.targetSel={};
+    // Wipe combat state but keep edited thresholds and per-day stim counters
+    Object.keys(st.crew).forEach(function(k){
+      var c = st.crew[k];
+      c.wounds=0; c.strain=0; c.crits=[]; c.statuses=[];
+    });
+    st.destiny={light:0,dark:0};
+    st.vectors={gavik:{},alara:{},grakkavar:{},vex:{}};
+  });
+}
+function newDay(){
+  setState(function(st){
+    Object.keys(st.crew).forEach(function(k){ st.crew[k].stims = 0; });
+  });
+}
+function addSlot(){
+  setState(function(st){
+    var d = st.draft;
+    var type = d.type === 'PC' ? 'PC' : 'Enemy';
+    var label = '';
+    if (type === 'Enemy'){
+      label = (d.name||'').trim();
+      if (!label) label = 'Enemy #' + (st.slots.filter(function(s){return s.type==='Enemy';}).length + 1);
+      // seed default vectors (Short / open ground) so the matrix is always complete
+      Object.keys(st.vectors).forEach(function(k){
+        if (!st.vectors[k][label]) st.vectors[k][label] = { range:'Short', cover:false };
+      });
+      if (!st.enemies[label]) st.enemies[label] = defaultEnemy();
+    }
+    st.slots.push({
+      id: Date.now()+Math.random(), type: type, label: label,
+      successes: parseInt(d.successes)||0, advantages: parseInt(d.advantages)||0,
+      triumphs: parseInt(d.triumphs)||0, used:false, claimed:''
+    });
+    // v2.6 sort: Successes -> Triumphs -> Advantages -> PC before Enemy
+    st.slots.sort(function(a,b){
+      if (b.successes !== a.successes) return b.successes - a.successes;
+      if (b.triumphs  !== a.triumphs)  return b.triumphs  - a.triumphs;
+      if (b.advantages!== a.advantages)return b.advantages- a.advantages;
+      if (a.type==='PC' && b.type==='Enemy') return -1;
+      if (a.type==='Enemy' && b.type==='PC') return 1;
+      return 0;
+    });
+    st.draft = { name:'', type:d.type, successes:0, advantages:0, triumphs:0 };
+  });
+}
+function activeEnemies(){
+  var out = [];
+  state.slots.forEach(function(s){ if (s.type==='Enemy' && s.label && out.indexOf(s.label)<0) out.push(s.label); });
+  return out;
+}
+function useStim(key){
+  setState(function(st){
+    var c = st.crew[key];
+    if (c.stims >= 5) return;
+    var heal = (key === 'vex') ? PATCH_HEAL : STIM_HEAL[c.stims];
+    c.wounds = Math.max(0, c.wounds - heal);
+    c.stims += 1;
+  });
+}
+function toggleStatus(scope, id, name){
+  setState(function(st){
+    var unit = scope === 'crew' ? st.crew[id] : st.enemies[id];
+    if (!unit) return;
+    unit.statuses = unit.statuses || [];
+    var i = unit.statuses.findIndex(function(s){ return s.name === name; });
+    if (i >= 0) unit.statuses.splice(i,1);
+    else unit.statuses.push({ name:name, rounds:null });
+  });
+}
+function setStatusRounds(scope, id, name, val){
+  setState(function(st){
+    var unit = scope === 'crew' ? st.crew[id] : st.enemies[id];
+    if (!unit) return;
+    var s = (unit.statuses||[]).find(function(x){ return x.name === name; });
+    if (!s) return;
+    var v = parseInt(val);
+    s.rounds = (isNaN(v) || v <= 0) ? null : v;
+  });
+}
+
+// ---------------- clipboard state block ----------------
+function clipboardText(){
+  var st = state;
+  var enemies = activeEnemies();
+
+  var slotStr = st.slots.length ? st.slots.map(function(s,i){
+    var who = s.claimed || '(unclaimed)';
+    return 'Slot '+(i+1)+' ['+(s.type==='PC'?'PC':'ENEMY')+']: '+who+' \u2014 '+(s.used?'ACTED':'PENDING')+
+           ' | S:'+s.successes+' A:'+s.advantages+' T:'+s.triumphs;
+  }).join('\n') : 'No slots established.';
+
+  var hasPCSlots = st.slots.some(function(s){ return s.type==='PC'; });
+  var matrix = 'No PC slots in encounter.';
+  if (hasPCSlots){
+    matrix = PC_ROSTER.map(function(name){
+      var key = CREW_KEYS[name];
+      var c = st.crew[key];
+      var down = c.wounds > c.wt, out = c.strain > c.st;   // strict > per RAW
+      var cond = down ? '\u26A0 INCAPACITATED (wounds exceed threshold)' : out ? '\u26A0 INCAPACITATED (strain exceeds threshold)' : 'ACTIVE';
+      var critLine = c.crits.length
+        ? '  Crits: ' + c.crits.join(', ') + ' | Crit modifier: +' + critModifier(c) + ' to next Crit roll'
+        : '  Crits: None';
+      var statLine = (c.statuses||[]).length
+        ? '  Status: ' + c.statuses.map(function(s){ return s.name + (s.rounds!=null ? ' ('+s.rounds+' rd)' : ''); }).join(', ')
+        : '';
+      var healUnit = key==='vex' ? 'Repair patches' : 'Stimpacks';
+      var nextHeal = key==='vex' ? PATCH_HEAL : (c.stims<5 ? STIM_HEAL[c.stims] : 0);
+      var stimLine = '  ' + healUnit + ': ' + c.stims + '/5 used' + (c.stims<5 ? ' (next heals '+nextHeal+')' : ' (none left today)');
+      var vecLines = enemies.length ? enemies.map(function(en){
+        var v = (st.vectors[key] && st.vectors[key][en]) || { range:'Short', cover:false };
+        var e = st.enemies[en] || defaultEnemy();
+        var atk = attackCalc(v.range, e, st.concealment);
+        return '    \u2022 vs '+en+': '+v.range+' Range ['+(v.cover?'IN COVER (+1 Ranged Def)':'OPEN GROUND')+']\n'+
+               '      ATK \u2192 '+atk.ranged+' | '+atk.melee;
+      }).join('\n') : '    No enemies in queue.';
+      return name+' (Wounds: '+c.wounds+'/'+c.wt+', Strain: '+c.strain+'/'+c.st+') ['+cond+']\n'+
+             critLine + (statLine ? '\n'+statLine : '') + '\n' + stimLine + '\n' + vecLines;
+    }).join('\n\n');
+  }
+
+  var enemyOut = enemies.length ? enemies.map(function(en){
+    var d = st.enemies[en] || defaultEnemy();
+    var statStr = (d.statuses||[]).length
+      ? ' | Status: ' + d.statuses.map(function(s){ return s.name + (s.rounds!=null ? ' ('+s.rounds+' rd)' : ''); }).join(', ')
+      : '';
+    if (d.isMinion){
+      var cap = d.minionCount * d.minionHp;
+      var live = minionLive(d);
+      return 'Minion Squad "'+en+'": '+live+'/'+d.minionCount+' alive | Group Skill: '+groupSkillRanks(live)+' rank(s) | '+
+             'Damage: '+d.wounds+'/'+cap+' (WT '+d.minionHp+' each, drops when exceeded) | '+
+             'Soak '+d.soak+', Def R'+d.defenseR+'/M'+d.defenseM+' | (strain \u2192 wounds)'+statStr;
+    }
+    return 'Rival/Boss "'+en+'": Wounds Suffered: '+d.wounds+', Strain Suffered: '+d.strain+
+           ' | Soak '+d.soak+', Def R'+d.defenseR+'/M'+d.defenseM+statStr;
+  }).join('\n') : 'No active adversaries tracked.';
+
+  return '[COMBAT DASHBOARD STATE \u2014 ROUND '+st.round+'] (v2.6)\n'+
+    '--- INITIATIVE QUEUE ---\n'+slotStr+'\n\n'+
+    '--- BATTLEFIELD VISIBILITY ---\n'+
+    'Concealment Active: '+(st.concealment ? 'YES (+1 Setback [\u25A0] to all ranged attack pools)' : 'NO')+'\n\n'+
+    '--- CREW STATUS & TARGET MATRIX ---\n'+matrix+'\n\n'+
+    '--- DESTINY POOL ---\n'+
+    'Light Side: '+st.destiny.light+' | Dark Side: '+st.destiny.dark+'\n\n'+
+    '--- ADVERSARY VITALITY STATUS ---\n'+enemyOut;
+}
+
+// ---------------- html helpers ----------------
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function attrPack(obj){
+  return Object.keys(obj).map(function(k){ return 'data-'+k+'="'+esc(obj[k])+'"'; }).join(' ');
+}
+
+// ---------------- render ----------------
+var app = document.getElementById('app');
+
+function renderHeaderSaved(){
+  var el = document.getElementById('save-ind');
+  if (!el) return;
+  el.textContent = state.saved === true ? '\u2726 STATE SAVED' : '\u25CC AUTO-SAVING';
+  el.style.color = state.saved === true ? 'var(--good)' : 'var(--sub)';
+}
+
+function statusChipsHtml(scope, id, unit){
+  return '<div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">' +
+    STATUS_DEFS.map(function(def){
+      var s = (unit.statuses||[]).find(function(x){ return x.name === def.name; });
+      var on = !!s;
+      var chip = '<span class="chip'+(on?' on':'')+'" title="'+esc(def.fx)+'" '+
+        attrPack({action:'toggle-status', scope:scope, id:id, status:def.name})+'>'+def.name+'</span>';
+      var rounds = on
+        ? '<input class="chip-rounds" type="number" min="1" placeholder="\u221E" value="'+(s.rounds!=null?s.rounds:'')+'" title="Rounds remaining (blank = until removed)" '+
+          attrPack({action:'status-rounds', scope:scope, id:id, status:def.name})+'>'
+        : '';
+      return chip + rounds;
+    }).join('') + '</div>';
+}
+
+function render(){
+  var focusId = document.activeElement && document.activeElement.id;
+  var selStart = null, selEnd = null;
+  if (focusId && typeof document.activeElement.selectionStart === 'number'){
+    selStart = document.activeElement.selectionStart; selEnd = document.activeElement.selectionEnd;
+  }
+
+  var st = state;
+  var enemies = activeEnemies();
+  var hasPCSlots = st.slots.some(function(s){ return s.type==='PC'; });
+
+  var actedPCs = {};
+  st.slots.forEach(function(s){ if (s.type==='PC' && s.used && s.claimed) actedPCs[s.claimed]=1; });
+  var actedEnemies = {};
+  st.slots.forEach(function(s){ if (s.type==='Enemy' && s.used && s.claimed) actedEnemies[s.claimed]=1; });
+  var allEnemyNames = enemies;
+
+  var firstUnused = st.slots.find(function(s){ return !s.used; });
+
+  // --- initiative rows ---
+  var pcCount=0, enemyCount=0;
+  var slotRows = st.slots.map(function(s){
+    var isPC = s.type==='PC';
+    if (isPC) pcCount++; else enemyCount++;
+    var displayNum = isPC ? pcCount : enemyCount;
+    var isActive = !s.used && s === firstUnused;
+    var accent = isPC ? 'var(--good)' : 'var(--danger)';
+    var rowStyle = 'display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:9px 10px; border-radius:3px;'+
+      'border:1px solid '+(isActive?'var(--accent)':(isPC?'rgba(127,170,92,.4)':'rgba(223,90,58,.4)'))+';'+
+      'background:'+(isPC?'rgba(127,170,92,.07)':'rgba(223,90,58,.07)')+';'+
+      (isActive?'box-shadow:0 0 0 1px var(--accent), 0 0 16px rgba(226,163,46,.25);':'')+
+      'opacity:'+(s.used?'.38':'1')+';';
+    var badgeStyle = 'font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:2px; flex-shrink:0;'+
+      'color:'+accent+'; border:1px solid '+(isPC?'rgba(127,170,92,.35)':'rgba(223,90,58,.35)')+';'+
+      'background:'+(isPC?'rgba(127,170,92,.14)':'rgba(223,90,58,.14)')+';'+
+      (s.used?'text-decoration:line-through;':'');
+    var options = isPC
+      ? PC_ROSTER.filter(function(n){ return !actedPCs[n] || n === s.claimed; })
+      : allEnemyNames.filter(function(n){ return !actedEnemies[n] || n === s.claimed; });
+    var optHtml = '<option value="">\u2014 who acted? \u2014</option>' + options.map(function(n){
+      return '<option value="'+esc(n)+'"'+(s.claimed===n?' selected':'')+'>'+esc(n)+'</option>';
+    }).join('');
+    var claimStyle = s.used
+      ? 'border:1px solid var(--line); background:#0d0a05; color:var(--sub);'
+      : 'border:1px solid #0d0a05; background:linear-gradient(180deg,var(--accent-soft),var(--accent)); color:#1a1206;';
+    return '<div style="'+rowStyle+'">'+
+      '<div style="display:flex; align-items:center; gap:8px; min-width:0;">'+
+        '<span style="'+badgeStyle+'">'+(isPC?'PC #':'ENEMY #')+displayNum+'</span>'+
+        '<select '+attrPack({action:'claim', slotid:s.id})+' style="flex:1; min-width:0; background:#0d0a05; border:1px solid var(--line); border-radius:2px; padding:5px 6px; font-family:\'Oxanium\'; font-weight:700; font-size:11px; color:'+(s.claimed?'var(--ink)':'var(--sub)')+'; outline:none; cursor:pointer;">'+optHtml+'</select>'+
+        '<button '+attrPack({action:'remove-slot', slotid:s.id})+' style="background:none; border:none; color:var(--sub); cursor:pointer; font-size:13px; padding:2px 4px; flex:none;">\u2715</button>'+
+      '</div>'+
+      '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">'+
+        '<span style="font-family:\'Spline Sans Mono\',monospace; font-size:10px; color:var(--sub);">S:'+s.successes+' A:'+s.advantages+' T:'+s.triumphs+'</span>'+
+        '<div style="display:flex; align-items:center; gap:8px;">'+
+          (isActive?'<span style="font-size:8px; font-weight:800; letter-spacing:.14em; color:var(--accent); animation:pulseGlow 1.4s infinite; white-space:nowrap;">\u25B6 ACTIVE</span>':'')+
+          '<button '+attrPack({action:'toggle-used', slotid:s.id})+' style="font-size:10px; font-weight:800; letter-spacing:.08em; padding:4px 10px; border-radius:2px; cursor:pointer; text-transform:uppercase; flex-shrink:0; '+claimStyle+'">'+(s.used?'UNDO':'DONE')+'</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  // --- crew cards ---
+  var crewCards = !hasPCSlots
+    ? '<p style="text-align:center; padding:18px 12px; font-size:11px; font-style:italic; color:var(--sub);" class="panel">Crew vitals appear once a PC slot is added to the encounter.</p>'
+    : PC_ROSTER.map(function(name){
+        var key = CREW_KEYS[name];
+        var c = st.crew[key];
+        var wPct = Math.min(100, Math.round((c.wounds/Math.max(1,c.wt))*100));
+        var sPct = Math.min(100, Math.round((c.strain/Math.max(1,c.st))*100));
+        var wDown = c.wounds > c.wt;    // v2.6: strictly exceeds
+        var sOut  = c.strain > c.st;
+        var wColor = wPct>=80?'var(--danger)':wPct>=50?'var(--warn)':'var(--good)';
+        var sColor = sPct>=80?'var(--danger)':sPct>=50?'var(--warn)':'var(--strain)';
+        var critMod = critModifier(c);
+        var critRows = c.crits.map(function(cr,i){
+          return '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(223,90,58,.1); border:1px solid rgba(223,90,58,.3); border-radius:2px; padding:4px 8px;">'+
+            '<span style="font-family:\'Spline Sans Mono\',monospace; font-size:10px; color:#e7b3a3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+esc(cr)+' <span style="color:var(--danger); font-weight:700;">(+10)</span></span>'+
+            '<button '+attrPack({action:'remove-crit', key:key, idx:i})+' style="flex:none; background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; font-weight:700;">\u2715</button>'+
+          '</div>';
+        }).join('');
+        var critDraftHtml = st.critOpen[key]
+          ? '<div style="display:flex; gap:5px;">'+
+              '<input id="critname-'+key+'" type="text" value="'+esc((st.critDraft[key]||{}).name||'')+'" placeholder="Crit name (e.g. Winded)" '+attrPack({action:'crit-name', key:key})+' style="flex:1; min-width:0; background:#0d0a05; border:1px solid rgba(217,138,43,.4); border-radius:2px; padding:5px 7px; font-size:10px; color:#e9c98a; outline:none;">'+
+              '<button '+attrPack({action:'confirm-crit', key:key})+' style="flex:none; background:rgba(217,138,43,.7); border:none; color:#1a1206; font-size:11px; font-weight:800; padding:0 9px; border-radius:2px; cursor:pointer;">\u2713</button>'+
+              '<button '+attrPack({action:'cancel-crit', key:key})+' style="flex:none; background:none; border:none; color:var(--sub); font-size:11px; cursor:pointer; padding:0 4px;">\u2715</button>'+
+            '</div>'
+          : '';
+        var stimsLeft = 5 - c.stims;
+        var nextHeal = key==='vex' ? PATCH_HEAL : (c.stims<5 ? STIM_HEAL[c.stims] : 0);
+        var stimLabel = key==='vex' ? 'Repair Patch' : 'Stimpack';
+        var stimBtn = c.stims < 5
+          ? '<button '+attrPack({action:'use-stim', key:key})+' class="btn-ghost" style="color:var(--good); border-color:rgba(127,170,92,.4);" title="Applies healing to wounds automatically. '+stimLabel+'s: 5/day, diminishing returns.">\u2726 '+stimLabel+' \u2192 heal '+nextHeal+'</button>'
+          : '<span style="font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--sub);">'+stimLabel+'s spent (5/5)</span>';
+
+        // target matrix
+        var curEnemy = st.targetSel[key] || enemies[0] || '';
+        var vec = (st.vectors[key] && st.vectors[key][curEnemy]) || { range:'Short', cover:false };
+        var enemyObj = st.enemies[curEnemy] || defaultEnemy();
+        var atk = curEnemy ? attackCalc(vec.range, enemyObj, st.concealment) : null;
+        var rangeBtns = RANGES.map(function(r){
+          var lab = r==='Engaged'?'ENG':r==='Medium'?'MED':r==='Extreme'?'EXT':r.toUpperCase();
+          var on = vec.range===r;
+          return '<div '+attrPack({action:'set-range', key:key, enemy:curEnemy, range:r})+' style="flex:1; text-align:center; padding:5px 2px; border-radius:2px; cursor:pointer; font-family:\'Spline Sans Mono\',monospace; font-size:9px; font-weight:700; letter-spacing:.06em; background:'+(on?'var(--accent)':'transparent')+'; color:'+(on?'#1a1206':'var(--sub)')+';">'+lab+'</div>';
+        }).join('');
+        var enemyOpts = enemies.map(function(e){ return '<option value="'+esc(e)+'"'+(curEnemy===e?' selected':'')+'>'+esc(e)+'</option>'; }).join('');
+        var vectorHtml = enemies.length ? (
+          '<div style="display:flex; flex-direction:column; gap:7px; border-top:1px solid var(--line); padding-top:10px;">'+
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">'+
+              '<span style="font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--sub);">Position vs</span>'+
+              '<label style="display:flex; align-items:center; gap:6px; font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--sub); cursor:pointer;">'+
+                '<input type="checkbox" '+(vec.cover?'checked':'')+' '+attrPack({action:'set-cover', key:key, enemy:curEnemy})+' style="width:14px; height:14px; accent-color:var(--accent); cursor:pointer;"> Cover (+1 Rng Def)'+
+              '</label>'+
+            '</div>'+
+            '<select '+attrPack({action:'select-target', key:key})+' style="width:100%; background:#0d0a05; border:1px solid var(--line); border-radius:3px; padding:7px 8px; font-family:\'Oxanium\'; font-weight:700; font-size:11px; color:var(--accent); outline:none; cursor:pointer;">'+enemyOpts+'</select>'+
+            '<div style="display:flex; gap:3px; background:#0d0a05; border:1px solid var(--line); border-radius:3px; padding:3px;">'+rangeBtns+'</div>'+
+            (atk ? '<div class="atk-line"><b>ATK:</b> '+atk.ranged+'<br><b>&nbsp;&nbsp;&nbsp;&nbsp;</b>'+atk.melee+'</div>' : '')+
+          '</div>'
+        ) : '';
+
+        return '<div style="position:relative; background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-left:3px solid var(--good); border-radius:4px; box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 6px 16px rgba(0,0,0,.45); padding:13px 14px; display:flex; flex-direction:column; gap:11px;">'+
+          '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">'+
+            '<span style="font-family:\'Black Ops One\',cursive; font-size:14px; letter-spacing:.02em; color:var(--ink);">'+esc(name)+'</span>'+
+            stimBtn+
+          '</div>'+
+          // wounds
+          '<div style="display:flex; flex-direction:column; gap:5px;">'+
+            '<div style="display:flex; align-items:center; justify-content:space-between;">'+
+              '<span style="font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:'+wColor+';">'+(wDown?'Wounds \u26A0 DOWN':'Wounds')+'</span>'+
+              '<span style="font-family:\'Spline Sans Mono\',monospace; font-size:11px; color:'+wColor+';">'+c.wounds+' / <input id="wt-'+key+'" type="number" min="1" value="'+c.wt+'" '+attrPack({action:'set-threshold', key:key, field:'wt'})+' title="Wound Threshold (editable)" style="width:36px; background:none; border:none; border-bottom:1px dotted var(--line); font-family:\'Spline Sans Mono\',monospace; font-size:11px; color:'+wColor+'; text-align:center; outline:none;"></span>'+
+            '</div>'+
+            '<div style="height:7px; background:#0d0a05; border:1px solid var(--line); border-radius:2px; overflow:hidden;"><div style="width:'+wPct+'%; height:100%; background:'+wColor+'; transition:width .3s; box-shadow:0 0 8px '+wColor+';"></div></div>'+
+            '<div style="display:flex; align-items:center; gap:6px;">'+
+              '<button class="btn-sq" '+attrPack({action:'adj', scope:'crew', id:key, field:'wounds', d:-1})+'>\u2212</button>'+
+              '<input id="w-'+key+'" type="number" min="0" value="'+c.wounds+'" '+attrPack({action:'set', scope:'crew', id:key, field:'wounds'})+' class="in in-num" style="flex:1; min-width:0; padding:5px; color:var(--danger);">'+
+              '<button class="btn-sq" '+attrPack({action:'adj', scope:'crew', id:key, field:'wounds', d:1})+'>+</button>'+
+            '</div>'+
+          '</div>'+
+          // strain
+          '<div style="display:flex; flex-direction:column; gap:5px;">'+
+            '<div style="display:flex; align-items:center; justify-content:space-between;">'+
+              '<span style="font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:'+sColor+';">'+(sOut?'Strain \u26A0 OUT':'Strain')+'</span>'+
+              '<span style="font-family:\'Spline Sans Mono\',monospace; font-size:11px; color:'+sColor+';">'+c.strain+' / <input id="st-'+key+'" type="number" min="1" value="'+c.st+'" '+attrPack({action:'set-threshold', key:key, field:'st'})+' title="Strain Threshold (editable)" style="width:36px; background:none; border:none; border-bottom:1px dotted var(--line); font-family:\'Spline Sans Mono\',monospace; font-size:11px; color:'+sColor+'; text-align:center; outline:none;"></span>'+
+            '</div>'+
+            '<div style="height:7px; background:#0d0a05; border:1px solid var(--line); border-radius:2px; overflow:hidden;"><div style="width:'+sPct+'%; height:100%; background:'+sColor+'; transition:width .3s; box-shadow:0 0 8px '+sColor+';"></div></div>'+
+            '<div style="display:flex; align-items:center; gap:6px;">'+
+              '<button class="btn-sq" '+attrPack({action:'adj', scope:'crew', id:key, field:'strain', d:-1})+'>\u2212</button>'+
+              '<input id="s-'+key+'" type="number" min="0" value="'+c.strain+'" '+attrPack({action:'set', scope:'crew', id:key, field:'strain'})+' class="in in-num" style="flex:1; min-width:0; padding:5px; color:var(--strain);">'+
+              '<button class="btn-sq" '+attrPack({action:'adj', scope:'crew', id:key, field:'strain', d:1})+'>+</button>'+
+              '<button '+attrPack({action:'adj', scope:'crew', id:key, field:'strain', d:2})+' class="btn-ghost" style="color:var(--strain); border-color:rgba(95,151,201,.45); white-space:nowrap;" title="Voluntary strain for a second maneuver (max 2 maneuvers/turn)">+2 \u00B7 2nd Mnvr</button>'+
+            '</div>'+
+          '</div>'+
+          // statuses
+          '<div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:10px;">'+
+            '<span style="font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--sub);">Conditions <span style="font-weight:600; letter-spacing:.04em; text-transform:none;">(tick down on Round +)</span></span>'+
+            statusChipsHtml('crew', key, c)+
+          '</div>'+
+          // crits
+          '<div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:10px;">'+
+            '<div style="display:flex; align-items:center; justify-content:space-between;">'+
+              '<span style="font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--warn);">Critical Injuries'+(critMod>0?' <span style="color:var(--danger);">(+'+critMod+' next roll)</span>':'')+'</span>'+
+              '<button '+attrPack({action:'open-crit', key:key})+' style="background:rgba(217,138,43,.14); border:1px solid rgba(217,138,43,.4); color:var(--warn); font-size:9px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:2px; cursor:pointer;">+ Add</button>'+
+            '</div>'+
+            (critRows ? '<div style="display:flex; flex-direction:column; gap:4px;">'+critRows+'</div>' : '')+
+            critDraftHtml+
+          '</div>'+
+          vectorHtml+
+        '</div>';
+      }).join('');
+
+  // --- enemy cards ---
+  var enemyCards = enemies.length ? enemies.map(function(name){
+    var d = st.enemies[name] || defaultEnemy();
+    var live = minionLive(d);
+    var cap = d.minionCount * d.minionHp;
+    var minionBody =
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:center;">'+
+        '<div class="cell"><span class="microlbl">Squad Size</span><input id="mc-'+esc(name)+'" type="number" min="0" value="'+d.minionCount+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'minionCount'})+' class="bare-num" style="font-size:14px;"></div>'+
+        '<div class="cell"><span class="microlbl">WT / Minion</span><input id="mh-'+esc(name)+'" type="number" min="1" value="'+d.minionHp+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'minionHp'})+' class="bare-num" style="font-size:14px;"></div>'+
+      '</div>'+
+      '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center;">'+
+        '<div class="cell" style="padding:5px;"><span class="microlbl" style="margin-bottom:0;">Soak</span><input type="number" min="0" value="'+d.soak+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'soak'})+' class="bare-num"></div>'+
+        '<div class="cell" style="padding:5px;"><span class="microlbl" style="margin-bottom:0;">Def Rng</span><input type="number" min="0" value="'+d.defenseR+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'defenseR'})+' class="bare-num" style="color:var(--accent);"></div>'+
+        '<div class="cell" style="padding:5px;"><span class="microlbl" style="margin-bottom:0;">Def Mle</span><input type="number" min="0" value="'+d.defenseM+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'defenseM'})+' class="bare-num" style="color:var(--accent-soft);"></div>'+
+      '</div>'+
+      '<div class="cell">'+
+        '<span class="microlbl">Total Damage Taken <span style="text-transform:none; letter-spacing:.02em;">(strain \u2192 wounds for minions)</span></span>'+
+        '<div style="display:flex; align-items:center; gap:6px;">'+
+          '<button class="btn-sq" style="width:24px; height:24px; background:rgba(223,90,58,.12);" '+attrPack({action:'adj', scope:'enemy', id:name, field:'wounds', d:-1})+'>\u2212</button>'+
+          '<input type="number" min="0" value="'+d.wounds+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'wounds'})+' class="bare-num" style="flex:1; min-width:0; font-size:14px; color:var(--danger);">'+
+          '<button class="btn-sq" style="width:24px; height:24px; background:rgba(223,90,58,.12);" '+attrPack({action:'adj', scope:'enemy', id:name, field:'wounds', d:1})+'>+</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="cell" style="text-align:center;">'+
+        (live===0
+          ? '<span style="font-family:\'Spline Sans Mono\',monospace; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--danger);">\u2715 Squad Defeated</span>'
+          : '<span style="font-family:\'Spline Sans Mono\',monospace; font-size:11px; color:var(--good);">\u25CF Live: <strong style="color:var(--ink);">'+live+'/'+d.minionCount+'</strong> <span style="color:var(--sub);">('+Math.max(0,cap-d.wounds)+'/'+cap+' HP)</span> \u00B7 <span style="color:var(--accent);">Group Skill: '+groupSkillRanks(live)+' rank'+(groupSkillRanks(live)===1?'':'s')+'</span></span>')+
+      '</div>';
+    var rivalBody =
+      '<div style="display:flex; flex-direction:column; gap:8px;">'+
+        '<div class="cell">'+
+          '<span class="microlbl">Wounds Suffered</span>'+
+          '<div style="display:flex; align-items:center; gap:6px;">'+
+            '<button class="btn-sq" style="width:24px; height:24px; background:rgba(223,90,58,.12);" '+attrPack({action:'adj', scope:'enemy', id:name, field:'wounds', d:-1})+'>\u2212</button>'+
+            '<input type="number" min="0" value="'+d.wounds+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'wounds'})+' class="bare-num" style="flex:1; min-width:0; font-size:14px; color:var(--danger);">'+
+            '<button class="btn-sq" style="width:24px; height:24px; background:rgba(223,90,58,.12);" '+attrPack({action:'adj', scope:'enemy', id:name, field:'wounds', d:1})+'>+</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="cell">'+
+          '<span class="microlbl">Strain Suffered</span>'+
+          '<div style="display:flex; align-items:center; gap:6px;">'+
+            '<button class="btn-sq" style="width:24px; height:24px; background:rgba(95,151,201,.12);" '+attrPack({action:'adj', scope:'enemy', id:name, field:'strain', d:-1})+'>\u2212</button>'+
+            '<input type="number" min="0" value="'+d.strain+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'strain'})+' class="bare-num" style="flex:1; min-width:0; font-size:14px; color:var(--strain);">'+
+            '<button class="btn-sq" style="width:24px; height:24px; background:rgba(95,151,201,.12);" '+attrPack({action:'adj', scope:'enemy', id:name, field:'strain', d:1})+'>+</button>'+
+          '</div>'+
+        '</div>'+
+        '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center;">'+
+          '<div class="cell" style="padding:5px;"><span class="microlbl" style="margin-bottom:0;">Soak</span><input type="number" min="0" value="'+d.soak+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'soak'})+' class="bare-num"></div>'+
+          '<div class="cell" style="padding:5px;"><span class="microlbl" style="margin-bottom:0;">Def Rng</span><input type="number" min="0" value="'+d.defenseR+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'defenseR'})+' class="bare-num" style="color:var(--accent);"></div>'+
+          '<div class="cell" style="padding:5px;"><span class="microlbl" style="margin-bottom:0;">Def Mle</span><input type="number" min="0" value="'+d.defenseM+'" '+attrPack({action:'set', scope:'enemy', id:name, field:'defenseM'})+' class="bare-num" style="color:var(--accent-soft);"></div>'+
+        '</div>'+
+      '</div>';
+    return '<div style="background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-left:3px solid var(--danger); border-radius:4px; box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 6px 16px rgba(0,0,0,.45); padding:13px 14px; display:flex; flex-direction:column; gap:10px;">'+
+      '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--line); padding-bottom:9px;">'+
+        '<span style="font-family:\'Black Ops One\',cursive; font-size:13px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'+esc(name)+'</span>'+
+        '<label style="display:flex; align-items:center; gap:6px; font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--sub); cursor:pointer; flex:none;">'+
+          '<input type="checkbox" '+(d.isMinion?'checked':'')+' '+attrPack({action:'toggle-minion', id:name})+' style="width:14px; height:14px; accent-color:var(--accent); cursor:pointer;"> Minion Group'+
+        '</label>'+
+      '</div>'+
+      (d.isMinion ? minionBody : rivalBody)+
+      '<div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:9px;">'+
+        '<span style="font-size:8px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--sub);">Conditions</span>'+
+        statusChipsHtml('enemy', name, d)+
+      '</div>'+
+    '</div>';
+  }).join('') : '<p style="text-align:center; padding:18px 12px; font-size:11px; font-style:italic; color:var(--sub);" class="panel">No adversaries tracked. Add an Enemy slot to populate vitality panels.</p>';
+
+  // --- symbol guide ---
+  var guideHtml = st.guideOpen ? (
+    '<div class="guide-grid">'+
+      '<div style="border:1px solid rgba(127,170,92,.3); background:rgba(127,170,92,.06); border-radius:4px; overflow:hidden;">'+
+        '<div style="display:flex; align-items:center; gap:7px; padding:8px 12px; background:rgba(127,170,92,.1); border-bottom:1px solid rgba(127,170,92,.22);">'+
+          '<span style="width:8px; height:8px; background:var(--good); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);"></span>'+
+          '<span style="font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:10px; color:var(--good);">Advantage &amp; Triumph \u2014 Player Spends</span>'+
+        '</div>'+
+        '<ul class="guide-list">'+
+          '<li><strong style="color:var(--ink);">1 Adv:</strong> Recover 1 Strain.</li>'+
+          '<li><strong style="color:var(--ink);">1 Adv:</strong> Add <span style="color:var(--strain);">1 Boost die (\u25A1)</span> to next allied check.</li>'+
+          '<li><strong style="color:var(--ink);">2 Adv:</strong> Perform 1 free Maneuver.</li>'+
+          '<li><strong style="color:var(--ink);">2 Adv:</strong> Notice an important point in the conflict.</li>'+
+          '<li><strong style="color:var(--ink);">2 Adv:</strong> Ignore penalizing environmental effects until end of next turn.</li>'+
+          '<li><strong style="color:var(--ink);">2 Adv:</strong> Gain +1 Melee or Ranged defense until start of next turn.</li>'+
+          '<li><strong style="color:var(--ink);">3 Adv:</strong> Negate target\u2019s defensive bonuses until end of turn.</li>'+
+          '<li><strong style="color:var(--ink);">Adv = Crit Rating:</strong> Inflict a Critical Injury (hit must deal damage past Soak).</li>'+
+          '<li><strong style="color:var(--ink);">3 Adv:</strong> Disable opponent or a piece of their gear.</li>'+
+          '<li><strong style="color:var(--ink);">3 Adv:</strong> Force target to drop a held item.</li>'+
+          '<li><strong style="color:var(--ink);">Adv (varies):</strong> Activate an active weapon quality (cost listed on quality).</li>'+
+          '<li><strong style="color:var(--ink);">4 Adv / Triumph:</strong> Upgrade difficulty of target\u2019s next check.</li>'+
+          '<li><strong style="color:var(--accent);">Triumph:</strong> Activate a weapon quality that normally requires Advantages.</li>'+
+          '<li><strong style="color:var(--accent);">Triumph:</strong> Inflict a Critical Injury (on a damaging hit), or do something critical to the narrative.</li>'+
+        '</ul>'+
+      '</div>'+
+      '<div style="border:1px solid rgba(223,90,58,.3); background:rgba(223,90,58,.06); border-radius:4px; overflow:hidden;">'+
+        '<div style="display:flex; align-items:center; gap:7px; padding:8px 12px; background:rgba(223,90,58,.1); border-bottom:1px solid rgba(223,90,58,.22);">'+
+          '<span style="width:8px; height:8px; background:var(--danger); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);"></span>'+
+          '<span style="font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:10px; color:var(--danger);">Threat &amp; Despair \u2014 GM Spends</span>'+
+        '</div>'+
+        '<ul class="guide-list">'+
+          '<li><strong style="color:var(--ink);">1 Thr:</strong> Active character suffers 1 Strain.</li>'+
+          '<li><strong style="color:var(--ink);">1 Thr:</strong> Active character loses benefits of a prior Maneuver (e.g. loses Aim).</li>'+
+          '<li><strong style="color:var(--ink);">2 Thr:</strong> An opponent may immediately perform 1 free Maneuver.</li>'+
+          '<li><strong style="color:var(--ink);">2 Thr:</strong> Add <span style="color:var(--danger);">1 Setback die (\u25A0)</span> to active character\u2019s next check.</li>'+
+          '<li><strong style="color:var(--ink);">2 Thr:</strong> Active character falls Prone.</li>'+
+          '<li><strong style="color:var(--ink);">3 Thr:</strong> An enemy gains a significant advantage (cover, reinforcements, etc.).</li>'+
+          '<li><strong style="color:var(--ink);">3 Thr:</strong> Ranged weapon runs out of ammo (must reload before firing).</li>'+
+          '<li><strong style="color:var(--ink);">4 Thr / Despair:</strong> Upgrade the difficulty of an allied character\u2019s next check.</li>'+
+          '<li><strong style="color:var(--danger);">Despair:</strong> Weapon malfunctions \u2014 jams or breaks.</li>'+
+          '<li><strong style="color:var(--danger);">Despair:</strong> Character\u2019s tool or melee weapon is damaged.</li>'+
+          '<li><strong style="color:var(--danger);">Despair:</strong> Introduce a severe narrative complication.</li>'+
+        '</ul>'+
+      '</div>'+
+    '</div>'
+  ) : '';
+
+  // --- assemble page ---
+  app.innerHTML =
+  '<header style="position:sticky; top:0; z-index:50; border-bottom:1px solid var(--line); background:linear-gradient(180deg,rgba(8,6,3,.96),rgba(12,9,5,.88)); backdrop-filter:blur(8px);">'+
+    '<div style="height:6px; background:repeating-linear-gradient(45deg, var(--accent) 0 11px, #0d0a05 11px 22px); opacity:.9;"></div>'+
+    '<div style="max-width:1400px; margin:0 auto; padding:14px 22px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">'+
+      '<div style="display:flex; align-items:center; gap:14px;">'+
+        '<div style="width:34px; height:34px; flex:none; border:2px solid var(--accent); border-radius:3px; display:flex; align-items:center; justify-content:center; background:#0d0a05; box-shadow:inset 0 0 0 2px #0d0a05;">'+
+          '<div style="width:13px; height:13px; background:var(--accent); clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);"></div>'+
+        '</div>'+
+        '<div style="line-height:1;">'+
+          '<div style="font-family:\'Black Ops One\',cursive; font-size:21px; letter-spacing:.04em; color:var(--ink); text-shadow:0 2px 0 #0d0a05;">KADE\u2019S CREW</div>'+
+          '<div style="font-weight:700; font-size:10px; letter-spacing:.42em; text-transform:uppercase; color:var(--accent); margin-top:3px;">Combat Operations Deck \u00B7 v2.6</div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">'+
+        '<div style="display:flex; align-items:center; gap:10px; background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); padding:7px 12px; border-radius:4px; box-shadow:inset 0 1px 0 rgba(255,255,255,.05);">'+
+          '<span style="font-size:9px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--sub);">Round</span>'+
+          '<button data-action="round-minus" style="width:24px; height:24px; border:1px solid var(--line); background:#0d0a05; color:var(--sub); border-radius:3px; font-weight:800; cursor:pointer; font-size:15px; line-height:1;">\u2212</button>'+
+          '<span style="font-family:\'Black Ops One\',cursive; font-size:22px; min-width:30px; text-align:center; color:var(--accent); text-shadow:0 0 14px rgba(226,163,46,.4);">'+st.round+'</span>'+
+          '<button data-action="round-plus" title="Advances round: resets claims, ticks condition timers" style="width:24px; height:24px; border:1px solid var(--line); background:#0d0a05; color:var(--sub); border-radius:3px; font-weight:800; cursor:pointer; font-size:15px; line-height:1;">+</button>'+
+        '</div>'+
+        '<button data-action="new-day" class="btn-ghost" title="Resets stimpack / repair patch counters (5 per day)">\u2600 New Day</button>'+
+        '<button data-action="new-encounter" title="Wipes everything \u2014 slots, vitals, crits, enemies" style="display:flex; align-items:center; gap:7px; background:linear-gradient(180deg,#3a140d,#280d08); border:1px solid #6e2418; color:#f0a48f; font-family:\'Oxanium\'; font-weight:700; font-size:10px; letter-spacing:.16em; text-transform:uppercase; padding:9px 14px; border-radius:3px; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.06);"><span style="font-size:13px;">\u26A0</span> New Encounter</button>'+
+        '<div style="display:flex; align-items:center; gap:7px; background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); padding:7px 12px; border-radius:4px; box-shadow:inset 0 1px 0 rgba(255,255,255,.05);">'+
+          '<span id="save-ind" style="font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:'+(st.saved===true?'var(--good)':'var(--sub)')+';">'+(st.saved===true?'\u2726 STATE SAVED':'\u25CC AUTO-SAVING')+'</span>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</header>'+
+
+  '<main class="cd-shell">'+
+    // SIDEBAR (meta panels: initiative logging, conditions, destiny, reference)
+    '<aside class="cd-side">'+
+
+      // Initiative input
+      '<section class="panel">'+
+        '<div class="panel-head"><div class="tick"></div><h2 class="panel-title">Log Initiative Result</h2></div>'+
+        '<div style="padding:16px; display:flex; flex-direction:column; gap:12px;">'+
+          '<div><label class="lbl">Enemy Name (optional)</label>'+
+            '<input id="draft-name" type="text" class="in" value="'+esc(st.draft.name)+'" data-action="draft-name" placeholder="Enemy name (blank for PC slots)"></div>'+
+          '<div><label class="lbl">Slot Type</label>'+
+            '<select id="draft-type" data-action="draft-type" class="in" style="font-weight:700; font-size:12px; cursor:pointer; padding:9px 8px;">'+
+              '<option value="PC"'+(st.draft.type==='PC'?' selected':'')+'>PC Slot</option>'+
+              '<option value="Enemy"'+(st.draft.type==='Enemy'?' selected':'')+'>Enemy Slot</option>'+
+            '</select></div>'+
+          '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">'+
+            '<div><label class="lbl">Succ.</label><input id="draft-succ" type="number" min="0" value="'+st.draft.successes+'" data-action="draft-succ" class="in in-num" style="padding:9px 4px;"></div>'+
+            '<div><label class="lbl">Adv.</label><input id="draft-adv" type="number" min="0" value="'+st.draft.advantages+'" data-action="draft-adv" class="in in-num" style="padding:9px 4px;"></div>'+
+            '<div><label class="lbl" style="color:var(--accent);">Tri.</label><input id="draft-tri" type="number" min="0" value="'+st.draft.triumphs+'" data-action="draft-tri" class="in in-num" style="padding:9px 4px; border-color:rgba(226,163,46,.45);"></div>'+
+          '</div>'+
+          '<button data-action="add-slot" class="btn-accent" style="width:100%;">+ Add Slot</button>'+
+        '</div>'+
+      '</section>'+
+
+      // Initiative queue
+      '<section class="panel">'+
+        '<div class="panel-head" style="align-items:flex-start; justify-content:space-between; gap:12px;">'+
+          '<div style="display:flex; align-items:flex-start; gap:9px;"><div class="tick" style="margin-top:1px;"></div>'+
+            '<div><h2 class="panel-title">Initiative Order</h2>'+
+            '<p style="margin:5px 0 0; font-size:9px; line-height:1.5; color:var(--sub);">Sorted Successes \u2192 <span style="color:var(--accent);">Triumphs</span> \u2192 Advantages. Ties: PC before Enemy.</p></div>'+
+          '</div>'+
+        '</div>'+
+        '<div style="padding:14px 16px;">'+
+          (st.slots.length
+            ? '<div style="display:flex; flex-direction:column; gap:8px;">'+slotRows+'</div>'
+            : '<p style="text-align:center; padding:22px 0; font-size:12px; font-style:italic; color:var(--sub);">No active slots added yet \u2014 log an initiative result above.</p>')+
+          '<button data-action="refresh-slots" class="btn-ghost" style="width:100%; justify-content:center; margin-top:12px;">\u21BB Reset Turn</button>'+
+        '</div>'+
+      '</section>'+
+
+      // Battlefield conditions
+      '<section class="panel">'+
+        '<div class="panel-head"><div class="tick"></div><h2 class="panel-title">Battlefield Conditions</h2></div>'+
+        '<div style="padding:14px 16px;">'+
+          '<label style="display:flex; align-items:flex-start; gap:11px; cursor:pointer; font-size:12px; color:var(--ink);">'+
+            '<input type="checkbox" '+(st.concealment?'checked':'')+' data-action="concealment" style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer; flex:none; margin-top:2px;">'+
+            '<span>Battlefield Concealment active <span style="color:var(--danger); font-weight:700;">(Smoke / Darkness adds +1 Setback \u25A0 to Ranged \u2014 folded into ATK lines)</span></span>'+
+          '</label>'+
+        '</div>'+
+      '</section>'+
+
+      // Destiny Pool
+      '<section class="panel">'+
+        '<div class="panel-head" style="padding:11px 14px;"><div class="tick" style="height:14px;"></div><h2 class="panel-title">Destiny Pool</h2></div>'+
+        '<div style="padding:13px 14px; display:grid; grid-template-columns:1fr 1fr; gap:11px; text-align:center;">'+
+          '<div style="background:rgba(232,226,210,.05); border:1px solid var(--line); border-radius:3px; padding:9px;">'+
+            '<span style="display:block; font-size:9px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--ink);">Light Side</span>'+
+            '<div style="display:flex; align-items:center; justify-content:center; gap:11px; margin-top:7px;">'+
+              '<button class="btn-sq" style="width:24px; height:24px; color:var(--sub);" data-action="destiny" data-side="light" data-d="-1">\u2212</button>'+
+              '<span style="font-family:\'Black Ops One\',cursive; font-size:22px; min-width:24px; color:var(--good); text-shadow:0 0 12px rgba(127,170,92,.4);">'+st.destiny.light+'</span>'+
+              '<button class="btn-sq" style="width:24px; height:24px; color:var(--sub);" data-action="destiny" data-side="light" data-d="1">+</button>'+
+            '</div>'+
+          '</div>'+
+          '<div style="background:#0d0a05; border:1px solid var(--line); border-radius:3px; padding:9px;">'+
+            '<span style="display:block; font-size:9px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:var(--sub);">Dark Side</span>'+
+            '<div style="display:flex; align-items:center; justify-content:center; gap:11px; margin-top:7px;">'+
+              '<button class="btn-sq" style="width:24px; height:24px; color:var(--sub);" data-action="destiny" data-side="dark" data-d="-1">\u2212</button>'+
+              '<span style="font-family:\'Black Ops One\',cursive; font-size:22px; min-width:24px; color:var(--danger); text-shadow:0 0 12px rgba(223,90,58,.4);">'+st.destiny.dark+'</span>'+
+              '<button class="btn-sq" style="width:24px; height:24px; color:var(--sub);" data-action="destiny" data-side="dark" data-d="1">+</button>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+      '</section>'+
+
+      // Symbol guide
+      '<section class="panel">'+
+        '<div class="panel-head" data-action="toggle-guide" style="justify-content:space-between; cursor:pointer;">'+
+          '<div style="display:flex; align-items:center; gap:9px;"><div class="tick"></div><h2 class="panel-title">Symbol Spending \u2014 Combat</h2></div>'+
+          '<span style="color:var(--accent); font-size:11px; user-select:none;">'+(st.guideOpen?'\u25B2':'\u25BC')+'</span>'+
+        '</div>'+
+        guideHtml+
+      '</section>'+
+
+      // Copy panel
+      '<section class="panel">'+
+        '<div class="panel-head" style="justify-content:space-between; gap:12px;">'+
+          '<div style="display:flex; align-items:center; gap:9px;"><div class="tick"></div><h2 class="panel-title">Transmit State to AI GM</h2></div>'+
+          '<button data-action="copy" class="btn-ghost" style="flex:none; color:var(--ink);">'+(st.copied?'\u2713 State Copied':'\u2398 Copy Text')+'</button>'+
+        '</div>'+
+        '<div style="padding:14px 16px;">'+
+          '<textarea id="copy-box" readonly style="width:100%; height:198px; background:#0d0a05; border:1px solid var(--line); border-radius:3px; padding:12px; font-family:\'Spline Sans Mono\',monospace; font-size:11px; line-height:1.5; color:#bcb4a2; outline:none; resize:none;">'+esc(clipboardText())+'</textarea>'+
+        '</div>'+
+      '</section>'+
+    '</aside>'+
+
+    // MAIN: fluid multi-column vitals — crew on top, adversaries below
+    '<div class="cd-main">'+
+      '<div style="display:flex; flex-direction:column; gap:12px;">'+
+        '<div style="display:flex; align-items:center; gap:9px; padding-bottom:7px; border-bottom:1px solid var(--line);">'+
+          '<span style="width:9px; height:9px; background:var(--good); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);"></span>'+
+          '<h2 style="margin:0; font-weight:800; text-transform:uppercase; letter-spacing:.2em; font-size:11px; color:var(--good);">Crew Vitals</h2>'+
+        '</div>'+
+        '<div class="vitals-grid">'+crewCards+'</div>'+
+      '</div>'+
+
+      '<div style="display:flex; flex-direction:column; gap:12px;">'+
+        '<div style="display:flex; align-items:center; gap:9px; padding-bottom:7px; border-bottom:1px solid var(--line);">'+
+          '<span style="width:9px; height:9px; background:var(--danger); clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);"></span>'+
+          '<h2 style="margin:0; font-weight:800; text-transform:uppercase; letter-spacing:.2em; font-size:11px; color:var(--danger);">Adversary Vitals</h2>'+
+        '</div>'+
+        '<div class="vitals-grid">'+enemyCards+'</div>'+
+      '</div>'+
+    '</div>'+
+  '</main>';
+
+  // restore focus
+  if (focusId){
+    var el = document.getElementById(focusId);
+    if (el){
+      el.focus();
+      if (selStart != null && typeof el.setSelectionRange === 'function'){
+        try { el.setSelectionRange(selStart, selEnd); } catch(e){}
+      }
+    }
+  }
+}
+
+// ---------------- event wiring (delegated) ----------------
+function clampInt(v, min){ var n = parseInt(v); if (isNaN(n)) n = 0; return Math.max(min!=null?min:0, n); }
+
+app.addEventListener('click', function(ev){
+  var t = ev.target.closest('[data-action]');
+  if (!t) return;
+  var a = t.dataset.action;
+  if (a === 'round-minus') return changeRound(-1);
+  if (a === 'round-plus')  return changeRound(1);
+  if (a === 'new-day')     return newDay();
+  if (a === 'new-encounter'){ if (confirm('Wipe the whole encounter \u2014 slots, vitals, crits, enemies?')) newEncounter(); return; }
+  if (a === 'add-slot')    return addSlot();
+  if (a === 'refresh-slots') return setState(function(st){ st.slots.forEach(function(s){ s.used=false; s.claimed=''; }); });
+  if (a === 'toggle-used') return setState(function(st){ var s = st.slots.find(function(x){ return String(x.id)===t.dataset.slotid; }); if (s) s.used=!s.used; });
+  if (a === 'remove-slot') return setState(function(st){ st.slots = st.slots.filter(function(x){ return String(x.id)!==t.dataset.slotid; }); });
+  if (a === 'toggle-guide') return setState(function(st){ st.guideOpen = !st.guideOpen; });
+  if (a === 'destiny')     return setState(function(st){ var side=t.dataset.side; st.destiny[side]=Math.max(0, st.destiny[side]+parseInt(t.dataset.d)); });
+  if (a === 'adj')         return setState(function(st){
+    var unit = t.dataset.scope==='crew' ? st.crew[t.dataset.id] : st.enemies[t.dataset.id];
+    if (!unit) return;
+    unit[t.dataset.field] = Math.max(0, (unit[t.dataset.field]||0) + parseInt(t.dataset.d));
+  });
+  if (a === 'use-stim')    return useStim(t.dataset.key);
+  if (a === 'toggle-status') return toggleStatus(t.dataset.scope, t.dataset.id, t.dataset.status);
+  if (a === 'open-crit')   return setState(function(st){ st.critOpen[t.dataset.key]=true; if(!st.critDraft[t.dataset.key]) st.critDraft[t.dataset.key]={name:''}; });
+  if (a === 'cancel-crit') return setState(function(st){ st.critOpen[t.dataset.key]=false; });
+  if (a === 'confirm-crit') return setState(function(st){
+    var k=t.dataset.key, d=st.critDraft[k]||{name:''}, nm=(d.name||'').trim();
+    if (!nm) return;
+    st.crew[k].crits.push(nm);
+    st.critOpen[k]=false; st.critDraft[k]={name:''};
+  });
+  if (a === 'remove-crit') return setState(function(st){ st.crew[t.dataset.key].crits.splice(parseInt(t.dataset.idx),1); });
+  if (a === 'set-range')   return setState(function(st){
+    var k=t.dataset.key, en=t.dataset.enemy;
+    if (!en) return;
+    if (!st.vectors[k]) st.vectors[k]={};
+    var cur = st.vectors[k][en] || {range:'Short', cover:false};
+    st.vectors[k][en] = { range:t.dataset.range, cover:cur.cover };
+  });
+  if (a === 'copy'){
+    var text = clipboardText();
+    var done = function(){ state.copied=true; render(); setTimeout(function(){ state.copied=false; render(); }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        var box = document.getElementById('copy-box');
+        if (box){ box.select(); try{ document.execCommand('copy'); done(); }catch(e){} }
+      });
+    } else {
+      var box = document.getElementById('copy-box');
+      if (box){ box.select(); try{ document.execCommand('copy'); done(); }catch(e){} }
+    }
+    return;
+  }
+});
+
+app.addEventListener('change', function(ev){
+  var t = ev.target.closest('[data-action]');
+  if (!t) return;
+  var a = t.dataset.action;
+  if (a === 'set') return setState(function(st){
+    var unit = t.dataset.scope==='crew' ? st.crew[t.dataset.id] : st.enemies[t.dataset.id];
+    if (!unit) return;
+    var min = t.dataset.field==='minionHp' ? 1 : 0;
+    unit[t.dataset.field] = clampInt(t.value, min);
+  });
+  if (a === 'set-threshold') return setState(function(st){
+    st.crew[t.dataset.key][t.dataset.field] = clampInt(t.value, 1);
+  });
+  if (a === 'claim') return setState(function(st){
+    var s = st.slots.find(function(x){ return String(x.id)===t.dataset.slotid; });
+    if (s) s.claimed = t.value;
+  });
+  if (a === 'select-target') return setState(function(st){ st.targetSel[t.dataset.key]=t.value; });
+  if (a === 'set-cover') return setState(function(st){
+    var k=t.dataset.key, en=t.dataset.enemy;
+    if (!en) return;
+    if (!st.vectors[k]) st.vectors[k]={};
+    var cur = st.vectors[k][en] || {range:'Short', cover:false};
+    st.vectors[k][en] = { range:cur.range, cover:t.checked };
+  });
+  if (a === 'concealment') return setState(function(st){ st.concealment = t.checked; });
+  if (a === 'toggle-minion') return setState(function(st){
+    var e = st.enemies[t.dataset.id] || defaultEnemy();
+    e.isMinion = t.checked;
+    st.enemies[t.dataset.id] = e;
+  });
+  if (a === 'status-rounds') return setStatusRounds(t.dataset.scope, t.dataset.id, t.dataset.status, t.value);
+  if (a === 'draft-type') return setState(function(st){ st.draft.type=t.value; st.draft.name=''; });
+});
+
+// Draft text/number fields: track without re-rendering (keeps typing smooth)
+app.addEventListener('input', function(ev){
+  var t = ev.target.closest('[data-action]');
+  if (!t) return;
+  var a = t.dataset.action;
+  if (a === 'draft-name'){ state.draft.name = t.value; return; }
+  if (a === 'draft-succ'){ state.draft.successes = clampInt(t.value); return; }
+  if (a === 'draft-adv'){ state.draft.advantages = clampInt(t.value); return; }
+  if (a === 'draft-tri'){ state.draft.triumphs = clampInt(t.value); return; }
+  if (a === 'crit-name'){
+    var k = t.dataset.key;
+    if (!state.critDraft[k]) state.critDraft[k] = {name:''};
+    state.critDraft[k].name = t.value;
+    return;
+  }
+});
+app.addEventListener('keydown', function(ev){
+  if (ev.key !== 'Enter') return;
+  var t = ev.target.closest('[data-action]');
+  if (!t) return;
+  if (t.dataset.action === 'crit-name'){ ev.preventDefault(); var k=t.dataset.key; setState(function(st){ var nm=((st.critDraft[k]||{}).name||'').trim(); if(!nm) return; st.crew[k].crits.push(nm); st.critOpen[k]=false; st.critDraft[k]={name:''}; }); }
+  if (['draft-name','draft-succ','draft-adv','draft-tri'].indexOf(t.dataset.action)>=0){ ev.preventDefault(); addSlot(); }
+});
+
+// ---------------- boot ----------------
+(function boot(){
+  var start = function(saved){
+    if (saved) { try { loadSaved(JSON.parse(saved)); } catch(e){} }
+    render();
+  };
+  try {
+    if (window.storage && window.storage.get){
+      window.storage.get(STORAGE_KEY)
+        .then(function(r){ start(r && r.value); })
+        .catch(function(){ start(null); });
+    } else start(null);
+  } catch(e){ start(null); }
+})();
+
+})();
+</script>
+</body>
+</html>
